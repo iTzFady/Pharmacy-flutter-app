@@ -68,11 +68,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    final loader = FontLoader('Cairo');
+    final cairo = FontLoader('Cairo');
     for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
-      loader.addFont(rootBundle.load('assets/fonts/Cairo-$weight.ttf'));
+      cairo.addFont(rootBundle.load('assets/fonts/Cairo-$weight.ttf'));
     }
-    await loader.load();
+    await cairo.load();
+
+    final icons = FontLoader('MaterialIcons');
+    icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await icons.load();
   });
 
   testWidgets('capture mobile dashboard', (tester) async {
