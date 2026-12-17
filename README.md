@@ -1,4 +1,4 @@
-# Pharmacy App (تطبيق صيدلية)
+# Pharmacy App
 
 A Flutter pharmacy inventory and dispensing app for managing medicine stock, dispensing medicines to patients, tracking dispense history, and handling medicine requests.
 
@@ -113,39 +113,6 @@ lib/
   main.dart
 ```
 
-## Firestore data (backward compatible)
-
-The app keeps existing collection/field names for compatibility with old data.
-
-### Collections
-- `Medicines`
-- `Sold`
-- `Requested`
-
-### Medicine fields
-- `Name` (string)
-- `API` (string)
-- `Date` (string, entry date)
-- `Expiration Date` (string)
-- `Quantity` (number)
-- `Code` (number)
-- `Sold` (number)
-
-### Sold fields
-- `Product Name`
-- `Patient Name` (also reads legacy `Paitient Name`)
-- `API`
-- `Purchase Date`
-- `Code`
-- `Sold` (dispensed quantity)
-
-### Requested fields
-- `Medicine name`
-- `Patient name`
-- `Quantity`
-- `fulfilled` (bool, new)
-- `createdAt` (timestamp, new)
-
 ## Getting started
 
 ### Prerequisites
@@ -206,29 +173,6 @@ flutter build apk --release
 flutter build appbundle --release
 ```
 
-## GitHub Releases workflow
-
-A GitHub Actions workflow is included at:
-
-- `.github/workflows/release.yml`
-
-It will:
-- run on tag pushes (`v*`) or manual dispatch
-- set up Java + Flutter
-- run `flutter pub get`, `flutter analyze`, and `flutter test`
-- build Android APK and AAB
-- upload build artifacts
-- publish files to a GitHub Release (when triggered by a tag)
-
-### Publish a release
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-Or run the workflow manually from GitHub Actions (`workflow_dispatch`).
-
 ## Performance notes
 
 - Uses stream-based real-time updates from Firestore.
@@ -237,11 +181,6 @@ Or run the workflow manually from GitHub Actions (`workflow_dispatch`).
 - Disposes controllers/streams/subscriptions.
 - Uses Firestore transaction for dispensing to keep stock updates consistent.
 
-## Security / production notes
-
-- Do not commit secrets you do not intend to share.
-- Firebase client config files may be present for app builds; secure access with Firebase Auth rules and Firestore Security Rules.
-- Review Firestore Security Rules before production deployment (restrict read/write access appropriately).
 
 ## Known local-environment limitation
 
