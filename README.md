@@ -4,6 +4,14 @@ A Flutter pharmacy inventory and dispensing app for managing medicine stock, dis
 
 The project uses **Firebase Authentication** and **Cloud Firestore**, and is structured with a lightweight **MVVM** architecture.
 
+## Landing page
+
+The product landing page is hosted with GitHub Pages at:
+
+**https://itzfady.github.io/Pharmacy-flutter-app/**
+
+Source files live in `docs/` and deploy automatically on changes via `.github/workflows/pages.yml`.
+
 ## Features
 
 ### Authentication
