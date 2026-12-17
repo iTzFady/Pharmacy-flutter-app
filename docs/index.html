@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0e5c55" />
     <meta
       name="description"
-      content="تطبيق إدارة صيدلية بالعربية: مخزون، صرف أدوية، روشتات، وأدوية مطلوبة في مكان واحد."
+      content="تطبيق إدارة صيدلية: مخزون، صرف أدوية، روشتات، وأدوية مطلوبة في مكان واحد."
     />
     <title>صيدلية | إدارة المخزون والصرف من مكان واحد</title>
+
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var params = new URLSearchParams(window.location.search);
+          var savedTheme = params.get("theme") || localStorage.getItem("pharmacy-theme");
+          var theme =
+            savedTheme ||
+            (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light");
+          root.dataset.theme = theme;
+          var savedLang = params.get("lang") || localStorage.getItem("pharmacy-lang") || "ar";
+          root.lang = savedLang;
+          root.dir = savedLang === "ar" ? "rtl" : "ltr";
+        } catch (e) {}
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,30 +38,76 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+    <a class="skip-link" href="#main" data-i18n="skip">تخطي إلى المحتوى</a>
 
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="#top" aria-label="صيدلية، العودة إلى الأعلى">
+        <a class="brand" href="#top" data-i18n-aria="brandAria" aria-label="صيدلية، العودة إلى الأعلى">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3Z" fill="currentColor" />
             </svg>
           </span>
-          <span class="brand-name">صيدلية</span>
+          <span class="brand-name" data-i18n="brand">صيدلية</span>
         </a>
 
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          data-i18n="menu"
+          data-i18n-aria="menuAria"
+          aria-label="إظهار القائمة"
+        >
           القائمة
         </button>
 
-        <nav class="site-nav" id="site-nav" aria-label="القائمة الرئيسية">
-          <a href="#features">المزايا</a>
-          <a href="#how">كيف يعمل</a>
-          <a href="#download">التنزيل</a>
+        <nav class="site-nav" id="site-nav" data-i18n-aria="navAria" aria-label="القائمة الرئيسية">
+          <a href="#features" data-i18n="navFeatures">المزايا</a>
+          <a href="#how" data-i18n="navHow">كيف يعمل</a>
+          <a href="#download" data-i18n="navDownload">التنزيل</a>
         </nav>
 
-        <a class="btn btn-small" href="#download">حمّل التطبيق</a>
+        <div class="header-controls">
+          <button
+            class="icon-button lang-button"
+            id="lang-toggle"
+            type="button"
+            data-i18n="langSwitch"
+            data-i18n-aria="langAria"
+            aria-label="التبديل إلى الإنجليزية"
+          >
+            EN
+          </button>
+
+          <button
+            class="icon-button theme-button"
+            id="theme-toggle"
+            type="button"
+            aria-label="التبديل إلى الوضع الداكن"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          <a class="btn btn-small" href="#download" data-i18n="headerCta">حمّل التطبيق</a>
+        </div>
       </div>
     </header>
 
@@ -49,99 +115,70 @@
       <section class="hero" id="top">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">إدارة صيدلية · بالعربية · في الوقت الفعلي</p>
-            <h1>من المخزون إلى المريض،<br />في مكان واحد.</h1>
-            <p class="lead">
+            <p class="eyebrow" data-i18n="heroEyebrow">إدارة صيدلية · في الوقت الفعلي</p>
+            <h1>
+              <span data-i18n="heroTitle1">من المخزون إلى المريض،</span><br />
+              <span data-i18n="heroTitle2">في مكان واحد.</span>
+            </h1>
+            <p class="lead" data-i18n="heroLead">
               تابع الأدوية، حذّرك من انتهاء الصلاحية ونفاد المخزون، وصرف الأدوية بثقة،
-              واحفظ كل طلب في سجل واضح. واجهة عربية كاملة تعمل على الهاتف والكمبيوتر.
+              واحفظ كل طلب في سجل واضح. واجهة سريعة تعمل على الهاتف والكمبيوتر.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#download">حمّل التطبيق</a>
-              <a class="btn btn-quiet" href="#features">تعرّف على المزايا</a>
+              <a class="btn btn-primary" href="#download" data-i18n="heroPrimary">حمّل التطبيق</a>
+              <a class="btn btn-quiet" href="#features" data-i18n="heroSecondary">تعرّف على المزايا</a>
             </div>
-            <ul class="hero-meta" aria-label="معلومات سريعة">
-              <li>تحديث فوري</li>
-              <li>حماية البيانات</li>
-              <li>يدعم RTL</li>
+            <ul class="hero-meta" data-i18n-aria="heroMetaAria" aria-label="معلومات سريعة">
+              <li data-i18n="heroMeta1">تحديث فوري</li>
+              <li data-i18n="heroMeta2">حماية البيانات</li>
+              <li data-i18n="heroMeta3">صرف أسرع</li>
             </ul>
           </div>
 
-          <div class="hero-visual" aria-label="معاينة واجهة التطبيق">
+          <div class="hero-visual" data-i18n-aria="previewAria" aria-label="معاينة واجهة التطبيق">
             <div class="prescription-slip" aria-hidden="true">
-              <span class="slip-title">روشتة صرف</span>
-              <span class="slip-line">مريض: أحمد محمود</span>
-              <span class="slip-line">الصنف: أموكسيسيلين ٥٠٠</span>
-              <span class="slip-line">الكمية: علبتان</span>
-              <span class="slip-stamp">تم الصرف</span>
+              <span class="slip-title" data-i18n="slipTitle">روشتة صرف</span>
+              <span class="slip-line" data-i18n="slipPatient">مريض: أحمد محمود</span>
+              <span class="slip-line" data-i18n="slipItem">الصنف: أموكسيسيلين ٥٠٠</span>
+              <span class="slip-line" data-i18n="slipQty">الكمية: علبتان</span>
+              <span class="slip-stamp" data-i18n="slipStamp">تم الصرف</span>
             </div>
 
             <div class="phone">
-              <div class="phone-notch" aria-hidden="true"></div>
               <div class="phone-screen">
-                <div class="phone-head">
-                  <div>
-                    <span class="phone-greeting">مساء الخير</span>
-                    <strong>لوحة الصيدلية</strong>
-                  </div>
-                  <span class="avatar" aria-hidden="true">ص</span>
-                </div>
-
-                <div class="phone-stats">
-                  <div><span>الأصناف</span><strong>١٢٨</strong></div>
-                  <div><span>ينتهي قريبًا</span><strong>٧</strong></div>
-                  <div><span>نفد</span><strong>٣</strong></div>
-                </div>
-
-                <div class="phone-search" aria-hidden="true">ابحث عن دواء…</div>
-
-                <div class="phone-list">
-                  <div class="mini-med">
-                    <span class="pill pill-teal" aria-hidden="true"></span>
-                    <div><strong>أموكسيسيلين</strong><span>٥٠٠ مج · ١٢ علبة</span></div>
-                    <em class="tag tag-ok">متوفر</em>
-                  </div>
-                  <div class="mini-med">
-                    <span class="pill pill-amber" aria-hidden="true"></span>
-                    <div><strong>باراسيتامول</strong><span>ينتهي ١٢/٢٧ · ٤ علب</span></div>
-                    <em class="tag tag-warn">قريب</em>
-                  </div>
-                  <div class="mini-med">
-                    <span class="pill pill-rose" aria-hidden="true"></span>
-                    <div><strong>أوميبرازول</strong><span>٢٠ مج · نفد المخزون</span></div>
-                    <em class="tag tag-bad">نفد</em>
-                  </div>
-                </div>
-
-                <div class="phone-tabbar" aria-hidden="true">
-                  <span class="active">الرئيسية</span><span>الصرف</span><span>الطلبات</span><span>أكثر</span>
-                </div>
+                <img
+                  class="phone-shot"
+                  src="screenshots/dashboard-mobile.png"
+                  alt=""
+                  data-i18n-alt="phoneShotAlt"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="strip" aria-label="مزايا سريعة">
+      <section class="strip" data-i18n-aria="stripAria" aria-label="مزايا سريعة">
         <div class="wrap strip-grid">
-          <div><span aria-hidden="true">◉</span> مخزون محدّث لحظيًا</div>
-          <div><span aria-hidden="true">◇</span> صرف آمن بلا أخطاء</div>
-          <div><span aria-hidden="true">◧</span> واجهة عربية بالكامل</div>
-          <div><span aria-hidden="true">▣</span> يعمل على كل الأجهزة</div>
+          <div data-i18n="strip1"><span aria-hidden="true">◉</span> مخزون محدّث لحظيًا</div>
+          <div data-i18n="strip2"><span aria-hidden="true">◇</span> صرف آمن بلا أخطاء</div>
+          <div data-i18n="strip3"><span aria-hidden="true">◧</span> تنبيهات صلاحية</div>
+          <div data-i18n="strip4"><span aria-hidden="true">▣</span> يعمل على كل الأجهزة</div>
         </div>
       </section>
 
       <section class="features" id="features">
         <div class="wrap">
           <div class="section-head">
-            <h2>كل ما تحتاجه لصيدلية تعمل بسلاسة</h2>
-            <p>لا جداول مبعثرة ولا سجلات ورقية. كل شيء مرتب، واضح، وجاهز للبحث.</p>
+            <h2 data-i18n="featuresTitle">كل ما تحتاجه لصيدلية تعمل بسلاسة</h2>
+            <p data-i18n="featuresLead">لا جداول مبعثرة ولا سجلات ورقية. كل شيء مرتب، واضح، وجاهز للبحث.</p>
           </div>
 
           <div class="feature-grid">
             <article class="feature feature-wide">
               <span class="feature-icon" aria-hidden="true">⌕</span>
-              <h3>مخزون تحت السيطرة</h3>
-              <p>
+              <h3 data-i18n="feature1Title">مخزون تحت السيطرة</h3>
+              <p data-i18n="feature1Body">
                 أضف الأصناف وعدّلها واحذفها، واعرف فورًا الكمية المتاحة وتاريخ الانتهاء.
                 البحث السريع يوصلك إلى الدواء المطلوب في ثوانٍ.
               </p>
@@ -149,26 +186,26 @@
 
             <article class="feature feature-accent">
               <span class="feature-icon" aria-hidden="true">✓</span>
-              <h3>صرف موثوق</h3>
-              <p>تأكيد الكمية قبل الصرف، وتحديث المخزون داخل عملية واحدة آمنة.</p>
+              <h3 data-i18n="feature2Title">صرف موثوق</h3>
+              <p data-i18n="feature2Body">تأكيد الكمية قبل الصرف، وتحديث المخزون داخل عملية واحدة آمنة.</p>
             </article>
 
             <article class="feature">
               <span class="feature-icon" aria-hidden="true">!</span>
-              <h3>تنبيهات ذكية</h3>
-              <p>ألوان واضحة للأدوية القريبة من الانتهاء أو النافدة من المخزون.</p>
+              <h3 data-i18n="feature3Title">تنبيهات ذكية</h3>
+              <p data-i18n="feature3Body">ألوان واضحة للأدوية القريبة من الانتهاء أو النافدة من المخزون.</p>
             </article>
 
             <article class="feature">
               <span class="feature-icon" aria-hidden="true">▤</span>
-              <h3>روشتات المرضى</h3>
-              <p>استعرض الأدوية المصروفة لكل مريض في سجل مرتب حسب الاسم.</p>
+              <h3 data-i18n="feature4Title">روشتات المرضى</h3>
+              <p data-i18n="feature4Body">استعرض الأدوية المصروفة لكل مريض في سجل مرتب حسب الاسم.</p>
             </article>
 
             <article class="feature feature-wide">
               <span class="feature-icon" aria-hidden="true">＋</span>
-              <h3>الأدوية المطلوبة</h3>
-              <p>
+              <h3 data-i18n="feature5Title">الأدوية المطلوبة</h3>
+              <p data-i18n="feature5Body">
                 سجّل ما يطلبه المرضى ولم يتوفر بعد، ثم حدّث الحالة عند توفره أو احذفه
                 بعد التنفيذ. فريقك كله يعرف نفس المعلومة.
               </p>
@@ -176,9 +213,30 @@
 
             <article class="feature">
               <span class="feature-icon" aria-hidden="true">↺</span>
-              <h3>سجل المبيعات</h3>
-              <p>كل عملية صرف محفوظة بتاريخها واسم المريض والكمية.</p>
+              <h3 data-i18n="feature6Title">سجل المبيعات</h3>
+              <p data-i18n="feature6Body">كل عملية صرف محفوظة بتاريخها واسم المريض والكمية.</p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="product-shot" aria-labelledby="shot-title">
+        <div class="wrap">
+          <div class="shot-head">
+            <p class="eyebrow" data-i18n="shotEyebrow">من داخل التطبيق</p>
+            <h2 id="shot-title" data-i18n="shotTitle">لوحة واحدة لكل ما يحدث في الصيدلية</h2>
+          </div>
+          <div class="browser-frame">
+            <div class="browser-bar" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <em data-i18n="shotUrl">لوحة الصيدلية — المخزون</em>
+            </div>
+            <img
+              class="desktop-shot"
+              src="screenshots/dashboard-desktop.png"
+              alt=""
+              data-i18n-alt="desktopShotAlt"
+            />
           </div>
         </div>
       </section>
@@ -186,27 +244,36 @@
       <section class="how" id="how">
         <div class="wrap how-grid">
           <div class="how-copy">
-            <p class="eyebrow">ثلاث خطوات فقط</p>
-            <h2>ابدأ اليوم، ودع التطبيق يتولى التفاصيل</h2>
-            <p>
+            <p class="eyebrow" data-i18n="howEyebrow">ثلاث خطوات فقط</p>
+            <h2 data-i18n="howTitle">ابدأ اليوم، ودع التطبيق يتولى التفاصيل</h2>
+            <p data-i18n="howLead">
               صُمم التطبيق ليستخدمه الصيدلي أثناء الازدحام: شاشات قصيرة، أزرار كبيرة،
               وبيانات تظهر حيث تحتاجها بالضبط.
             </p>
-            <a class="text-link" href="#download">حمّل الإصدار الأخير</a>
+            <a class="text-link" href="#download" data-i18n="howLink">حمّل الإصدار الأخير</a>
           </div>
 
           <ol class="steps">
             <li>
               <span class="step-num">١</span>
-              <div><strong>أضف أدويتك</strong><p>الاسم، الكمية، السعر، وتاريخ الانتهاء.</p></div>
+              <div>
+                <strong data-i18n="step1Title">أضف أدويتك</strong>
+                <p data-i18n="step1Body">الاسم، الكمية، السعر، وتاريخ الانتهاء.</p>
+              </div>
             </li>
             <li>
               <span class="step-num">٢</span>
-              <div><strong>اصرف بثقة</strong><p>اختر المريض والكمية، وسيُحدَّث المخزون تلقائيًا.</p></div>
+              <div>
+                <strong data-i18n="step2Title">اصرف بثقة</strong>
+                <p data-i18n="step2Body">اختر المريض والكمية، وسيُحدَّث المخزون تلقائيًا.</p>
+              </div>
             </li>
             <li>
               <span class="step-num">٣</span>
-              <div><strong>راجع سجلاتك</strong><p>المباعات والروشتات والطلبات في مكان واحد.</p></div>
+              <div>
+                <strong data-i18n="step3Title">راجع سجلاتك</strong>
+                <p data-i18n="step3Body">المباعات والروشتات والطلبات في مكان واحد.</p>
+              </div>
             </li>
           </ol>
         </div>
@@ -215,11 +282,14 @@
       <section class="download" id="download">
         <div class="wrap download-panel">
           <div>
-            <p class="eyebrow">جاهز للتنزيل</p>
-            <h2>حمّل صيدليتك الآن</h2>
+            <p class="eyebrow" data-i18n="downloadEyebrow">جاهز للتنزيل</p>
+            <h2 data-i18n="downloadTitle">حمّل صيدليتك الآن</h2>
             <p class="download-copy">
-              الإصدار الأخير: <strong id="release-version">v1.0.0</strong><br />
-              APK لأندرويد، إضافة إلى باقات iOS وmacOS وWindows من صفحة الإصدارات.
+              <span data-i18n="downloadCopy1">الإصدار الأخير:</span>
+              <strong id="release-version">v1.0.0</strong><br />
+              <span data-i18n="downloadCopy2"
+                >APK لأندرويد، إضافة إلى باقات iOS وmacOS وWindows من صفحة الإصدارات.</span
+              >
             </p>
           </div>
           <div class="download-actions">
@@ -227,12 +297,14 @@
               class="btn btn-primary btn-lg"
               id="apk-link"
               href="https://github.com/iTzFady/Pharmacy-flutter-app/releases/latest/download/pharmacy-android.apk"
+              data-i18n="apkButton"
               >حمّل APK لأندرويد</a
             >
             <a
               class="btn btn-outline btn-lg"
               id="release-link"
               href="https://github.com/iTzFady/Pharmacy-flutter-app/releases/latest"
+              data-i18n="releasesButton"
               >كل الإصدارات والمنصات</a
             >
           </div>
@@ -242,37 +314,315 @@
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <span>صيدلية — إدارة مخزون وصرف الأدوية</span>
-        <a href="https://github.com/iTzFady/Pharmacy-flutter-app">المشروع على GitHub</a>
+        <span data-i18n="footerText">صيدلية — إدارة مخزون وصرف الأدوية</span>
+        <a href="https://github.com/iTzFady/Pharmacy-flutter-app" data-i18n="footerLink"
+          >المشروع على GitHub</a
+        >
       </div>
     </footer>
 
     <script>
       (function () {
-        var toggle = document.querySelector('.nav-toggle');
-        var nav = document.getElementById('site-nav');
-        if (toggle && nav) {
-          toggle.addEventListener('click', function () {
-            var open = nav.classList.toggle('is-open');
-            toggle.setAttribute('aria-expanded', String(open));
+        var root = document.documentElement;
+        var strings = {
+          ar: {
+            pageTitle: "صيدلية | إدارة المخزون والصرف من مكان واحد",
+            metaDescription:
+              "تطبيق إدارة صيدلية: مخزون، صرف أدوية، روشتات، وأدوية مطلوبة في مكان واحد.",
+            skip: "تخطي إلى المحتوى",
+            brand: "صيدلية",
+            brandAria: "صيدلية، العودة إلى الأعلى",
+            menu: "القائمة",
+            menuAria: "إظهار القائمة",
+            navAria: "القائمة الرئيسية",
+            navFeatures: "المزايا",
+            navHow: "كيف يعمل",
+            navDownload: "التنزيل",
+            headerCta: "حمّل التطبيق",
+            langSwitch: "EN",
+            langAria: "التبديل إلى الإنجليزية",
+            themeAriaLight: "التبديل إلى الوضع الداكن",
+            themeAriaDark: "التبديل إلى الوضع الفاتح",
+            heroEyebrow: "إدارة صيدلية · في الوقت الفعلي",
+            heroTitle1: "من المخزون إلى المريض،",
+            heroTitle2: "في مكان واحد.",
+            heroLead:
+              "تابع الأدوية، حذّرك من انتهاء الصلاحية ونفاد المخزون، وصرف الأدوية بثقة، واحفظ كل طلب في سجل واضح. واجهة سريعة تعمل على الهاتف والكمبيوتر.",
+            heroPrimary: "حمّل التطبيق",
+            heroSecondary: "تعرّف على المزايا",
+            heroMetaAria: "معلومات سريعة",
+            heroMeta1: "تحديث فوري",
+            heroMeta2: "حماية البيانات",
+            heroMeta3: "صرف أسرع",
+            previewAria: "معاينة واجهة التطبيق",
+            phoneShotAlt: "لقطة حقيقية من لوحة الصيدلية على الهاتف",
+            shotEyebrow: "من داخل التطبيق",
+            shotTitle: "لوحة واحدة لكل ما يحدث في الصيدلية",
+            shotUrl: "لوحة الصيدلية — المخزون",
+            desktopShotAlt: "لقطة حقيقية من لوحة الصيدلية على الكمبيوتر",
+            slipTitle: "روشتة صرف",
+            slipPatient: "مريض: أحمد محمود",
+            slipItem: "الصنف: أموكسيسيلين ٥٠٠",
+            slipQty: "الكمية: علبتان",
+            slipStamp: "تم الصرف",
+            phoneGreeting: "مساء الخير",
+            phoneDashboard: "لوحة الصيدلية",
+            statItems: "الأصناف",
+            statSoon: "ينتهي قريبًا",
+            statOut: "نفد",
+            phoneSearch: "ابحث عن دواء…",
+            med1Name: "أموكسيسيلين",
+            med1Meta: "٥٠٠ مج · ١٢ علبة",
+            med1Tag: "متوفر",
+            med2Name: "باراسيتامول",
+            med2Meta: "ينتهي ١٢/٢٧ · ٤ علب",
+            med2Tag: "قريب",
+            med3Name: "أوميبرازول",
+            med3Meta: "٢٠ مج · نفد المخزون",
+            med3Tag: "نفد",
+            tabHome: "الرئيسية",
+            tabDispense: "الصرف",
+            tabRequests: "الطلبات",
+            tabMore: "أكثر",
+            stripAria: "مزايا سريعة",
+            strip1: "◉ مخزون محدّث لحظيًا",
+            strip2: "◇ صرف آمن بلا أخطاء",
+            strip3: "◧ تنبيهات صلاحية",
+            strip4: "▣ يعمل على كل الأجهزة",
+            featuresTitle: "كل ما تحتاجه لصيدلية تعمل بسلاسة",
+            featuresLead: "لا جداول مبعثرة ولا سجلات ورقية. كل شيء مرتب، واضح، وجاهز للبحث.",
+            feature1Title: "مخزون تحت السيطرة",
+            feature1Body:
+              "أضف الأصناف وعدّلها واحذفها، واعرف فورًا الكمية المتاحة وتاريخ الانتهاء. البحث السريع يوصلك إلى الدواء المطلوب في ثوانٍ.",
+            feature2Title: "صرف موثوق",
+            feature2Body: "تأكيد الكمية قبل الصرف، وتحديث المخزون داخل عملية واحدة آمنة.",
+            feature3Title: "تنبيهات ذكية",
+            feature3Body: "ألوان واضحة للأدوية القريبة من الانتهاء أو النافدة من المخزون.",
+            feature4Title: "روشتات المرضى",
+            feature4Body: "استعرض الأدوية المصروفة لكل مريض في سجل مرتب حسب الاسم.",
+            feature5Title: "الأدوية المطلوبة",
+            feature5Body:
+              "سجّل ما يطلبه المرضى ولم يتوفر بعد، ثم حدّث الحالة عند توفره أو احذفه بعد التنفيذ. فريقك كله يعرف نفس المعلومة.",
+            feature6Title: "سجل المبيعات",
+            feature6Body: "كل عملية صرف محفوظة بتاريخها واسم المريض والكمية.",
+            howEyebrow: "ثلاث خطوات فقط",
+            howTitle: "ابدأ اليوم، ودع التطبيق يتولى التفاصيل",
+            howLead:
+              "صُمم التطبيق ليستخدمه الصيدلي أثناء الازدحام: شاشات قصيرة، أزرار كبيرة، وبيانات تظهر حيث تحتاجها بالضبط.",
+            howLink: "حمّل الإصدار الأخير",
+            step1Title: "أضف أدويتك",
+            step1Body: "الاسم، الكمية، السعر، وتاريخ الانتهاء.",
+            step2Title: "اصرف بثقة",
+            step2Body: "اختر المريض والكمية، وسيُحدَّث المخزون تلقائيًا.",
+            step3Title: "راجع سجلاتك",
+            step3Body: "المباعات والروشتات والطلبات في مكان واحد.",
+            downloadEyebrow: "جاهز للتنزيل",
+            downloadTitle: "حمّل صيدليتك الآن",
+            downloadCopy1: "الإصدار الأخير:",
+            downloadCopy2: "APK لأندرويد، إضافة إلى باقات iOS وmacOS وWindows من صفحة الإصدارات.",
+            apkButton: "حمّل APK لأندرويد",
+            releasesButton: "كل الإصدارات والمنصات",
+            footerText: "صيدلية — إدارة مخزون وصرف الأدوية",
+            footerLink: "المشروع على GitHub"
+          },
+          en: {
+            pageTitle: "Pharmacy | Inventory and dispensing in one place",
+            metaDescription:
+              "Pharmacy management app: inventory, dispensing, prescriptions, and requested medicines in one place.",
+            skip: "Skip to content",
+            brand: "Pharmacy",
+            brandAria: "Pharmacy, back to top",
+            menu: "Menu",
+            menuAria: "Show menu",
+            navAria: "Main navigation",
+            navFeatures: "Features",
+            navHow: "How it works",
+            navDownload: "Download",
+            headerCta: "Get the app",
+            langSwitch: "AR",
+            langAria: "Switch to Arabic",
+            themeAriaLight: "Switch to dark mode",
+            themeAriaDark: "Switch to light mode",
+            heroEyebrow: "Pharmacy management · Real-time",
+            heroTitle1: "From stock to patient,",
+            heroTitle2: "all in one place.",
+            heroLead:
+              "Track medicines, get alerts for expiry and low stock, dispense with confidence, and keep every request in a clear record. A fast interface that works on phone and desktop.",
+            heroPrimary: "Get the app",
+            heroSecondary: "See the features",
+            heroMetaAria: "Quick facts",
+            heroMeta1: "Live updates",
+            heroMeta2: "Protected data",
+            heroMeta3: "Faster dispensing",
+            previewAria: "App interface preview",
+            phoneShotAlt: "Real screenshot of the pharmacy dashboard on mobile",
+            shotEyebrow: "Inside the app",
+            shotTitle: "One dashboard for everything happening in the pharmacy",
+            shotUrl: "Pharmacy dashboard — Inventory",
+            desktopShotAlt: "Real screenshot of the pharmacy dashboard on desktop",
+            slipTitle: "Dispense slip",
+            slipPatient: "Patient: Ahmed Mahmoud",
+            slipItem: "Item: Amoxicillin 500",
+            slipQty: "Quantity: 2 boxes",
+            slipStamp: "Dispensed",
+            phoneGreeting: "Good evening",
+            phoneDashboard: "Pharmacy dashboard",
+            statItems: "Items",
+            statSoon: "Expiring soon",
+            statOut: "Out of stock",
+            phoneSearch: "Search a medicine…",
+            med1Name: "Amoxicillin",
+            med1Meta: "500 mg · 12 boxes",
+            med1Tag: "Available",
+            med2Name: "Paracetamol",
+            med2Meta: "Expires 12/27 · 4 boxes",
+            med2Tag: "Soon",
+            med3Name: "Omeprazole",
+            med3Meta: "20 mg · Out of stock",
+            med3Tag: "Out",
+            tabHome: "Home",
+            tabDispense: "Dispense",
+            tabRequests: "Requests",
+            tabMore: "More",
+            stripAria: "Quick benefits",
+            strip1: "◉ Live inventory",
+            strip2: "◇ Safer dispensing",
+            strip3: "◧ Expiry alerts",
+            strip4: "▣ Works everywhere",
+            featuresTitle: "Everything your pharmacy needs to run smoothly",
+            featuresLead: "No scattered spreadsheets or paper logs. Everything is tidy, clear, and searchable.",
+            feature1Title: "Inventory under control",
+            feature1Body:
+              "Add, edit, and remove items. See available quantities and expiry dates instantly. Quick search finds the medicine you need in seconds.",
+            feature2Title: "Confident dispensing",
+            feature2Body: "Confirm quantities before dispensing, with stock updated inside a single safe transaction.",
+            feature3Title: "Smart alerts",
+            feature3Body: "Clear colors for medicines expiring soon or running out of stock.",
+            feature4Title: "Patient prescriptions",
+            feature4Body: "Browse dispensed medicines for each patient in a record sorted by name.",
+            feature5Title: "Requested medicines",
+            feature5Body:
+              "Record what patients ask for but is not available yet, then update its status or remove it once handled. Your whole team sees the same information.",
+            feature6Title: "Sales history",
+            feature6Body: "Every dispense is saved with its date, patient name, and quantity.",
+            howEyebrow: "Just three steps",
+            howTitle: "Start today, let the app handle the details",
+            howLead:
+              "Built for pharmacists during busy hours: short screens, large buttons, and data exactly where you need it.",
+            howLink: "Download the latest build",
+            step1Title: "Add your medicines",
+            step1Body: "Name, quantity, price, and expiry date.",
+            step2Title: "Dispense with confidence",
+            step2Body: "Choose the patient and quantity; stock updates automatically.",
+            step3Title: "Review your records",
+            step3Body: "Sales, prescriptions, and requests in one place.",
+            downloadEyebrow: "Ready to download",
+            downloadTitle: "Get your pharmacy app",
+            downloadCopy1: "Latest release:",
+            downloadCopy2: "Android APK, plus iOS, macOS, and Windows builds from the releases page.",
+            apkButton: "Download Android APK",
+            releasesButton: "All releases and platforms",
+            footerText: "Pharmacy — inventory and dispensing management",
+            footerLink: "Project on GitHub"
+          }
+        };
+
+        var themeToggle = document.getElementById("theme-toggle");
+        var langToggle = document.getElementById("lang-toggle");
+        var navToggle = document.querySelector(".nav-toggle");
+        var siteNav = document.getElementById("site-nav");
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        var metaDescription = document.querySelector('meta[name="description"]');
+
+        function theme() {
+          return root.dataset.theme === "dark" ? "dark" : "light";
+        }
+
+        function updateThemeAria() {
+          if (!themeToggle) return;
+          var lang = root.lang === "ar" ? "ar" : "en";
+          themeToggle.setAttribute(
+            "aria-label",
+            strings[lang][theme() === "dark" ? "themeAriaDark" : "themeAriaLight"]
+          );
+        }
+
+        function applyTheme(next) {
+          root.dataset.theme = next;
+          if (metaTheme) {
+            metaTheme.setAttribute("content", next === "dark" ? "#091d1a" : "#0e5c55");
+          }
+          updateThemeAria();
+          try {
+            localStorage.setItem("pharmacy-theme", next);
+          } catch (e) {}
+        }
+
+        function applyLang(lang) {
+          if (!strings[lang]) lang = "ar";
+          root.lang = lang;
+          root.dir = lang === "ar" ? "rtl" : "ltr";
+          var dict = strings[lang];
+
+          document.title = dict.pageTitle;
+          if (metaDescription) metaDescription.setAttribute("content", dict.metaDescription);
+
+          document.querySelectorAll("[data-i18n]").forEach(function (node) {
+            var value = dict[node.getAttribute("data-i18n")];
+            if (value !== undefined) node.textContent = value;
+          });
+          document.querySelectorAll("[data-i18n-aria]").forEach(function (node) {
+            var value = dict[node.getAttribute("data-i18n-aria")];
+            if (value !== undefined) node.setAttribute("aria-label", value);
+          });
+          document.querySelectorAll("[data-i18n-alt]").forEach(function (node) {
+            var value = dict[node.getAttribute("data-i18n-alt")];
+            if (value !== undefined) node.setAttribute("alt", value);
+          });
+
+          updateThemeAria();
+          try {
+            localStorage.setItem("pharmacy-lang", lang);
+          } catch (e) {}
+        }
+
+        if (themeToggle) {
+          themeToggle.addEventListener("click", function () {
+            applyTheme(theme() === "dark" ? "light" : "dark");
           });
         }
 
-        var repo = 'iTzFady/Pharmacy-flutter-app';
-        fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+        if (langToggle) {
+          langToggle.addEventListener("click", function () {
+            applyLang(root.lang === "ar" ? "en" : "ar");
+          });
+        }
+
+        if (navToggle && siteNav) {
+          navToggle.addEventListener("click", function () {
+            var open = siteNav.classList.toggle("is-open");
+            navToggle.setAttribute("aria-expanded", String(open));
+          });
+        }
+
+        applyTheme(theme());
+        applyLang(root.lang === "ar" ? "ar" : "en");
+
+        var repo = "iTzFady/Pharmacy-flutter-app";
+        fetch("https://api.github.com/repos/" + repo + "/releases/latest")
           .then(function (response) {
-            if (!response.ok) throw new Error('no release');
+            if (!response.ok) throw new Error("no release");
             return response.json();
           })
           .then(function (release) {
-            var version = document.getElementById('release-version');
+            var version = document.getElementById("release-version");
             if (version && release.tag_name) version.textContent = release.tag_name;
-            var releaseLink = document.getElementById('release-link');
+            var releaseLink = document.getElementById("release-link");
             if (releaseLink && release.html_url) releaseLink.href = release.html_url;
             var apk = (release.assets || []).find(function (asset) {
-              return asset.name === 'pharmacy-android.apk';
+              return asset.name === "pharmacy-android.apk";
             });
-            var apkLink = document.getElementById('apk-link');
+            var apkLink = document.getElementById("apk-link");
             if (apk && apkLink) apkLink.href = apk.browser_download_url;
           })
           .catch(function () {

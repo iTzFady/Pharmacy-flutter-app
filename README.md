@@ -12,6 +12,10 @@ The product landing page is hosted with GitHub Pages at:
 
 Source files live in `docs/` and deploy automatically on changes via `.github/workflows/pages.yml`.
 
+- Bilingual Arabic/English with RTL/LTR layout and persistence.
+- Light/dark theme with system preference support and persistence.
+- Real dashboard screenshots in `docs/screenshots/`, generated with `flutter test tool/generate_screenshots_test.dart`.
+
 ## Features
 
 ### Authentication

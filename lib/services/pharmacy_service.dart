@@ -5,21 +5,24 @@ import 'package:pharmacy/models/requested_medicine.dart';
 import 'package:pharmacy/models/sold_medicine.dart';
 
 class PharmacyService {
-  PharmacyService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  PharmacyService({FirebaseFirestore? database}) : _firestore = database;
 
   static final PharmacyService instance = PharmacyService();
 
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore? _firestore;
+
+  /// Resolved lazily so demo/test entry points can construct the service
+  /// without initializing Firebase.
+  FirebaseFirestore get _db => _firestore ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _medicines =>
-      _firestore.collection(AppConstants.medicinesCollection);
+      _db.collection(AppConstants.medicinesCollection);
 
   CollectionReference<Map<String, dynamic>> get _sold =>
-      _firestore.collection(AppConstants.soldCollection);
+      _db.collection(AppConstants.soldCollection);
 
   CollectionReference<Map<String, dynamic>> get _requested =>
-      _firestore.collection(AppConstants.requestedCollection);
+      _db.collection(AppConstants.requestedCollection);
 
   Stream<List<Medicine>> watchMedicines() {
     return _medicines.orderBy('Name').snapshots().map(
@@ -102,7 +105,7 @@ class PharmacyService {
     final medicineRef = _medicines.doc(medicine.id);
     final soldRef = _sold.doc();
 
-    await _firestore.runTransaction((transaction) async {
+    await _db.runTransaction((transaction) async {
       final snapshot = await transaction.get(medicineRef);
       if (!snapshot.exists) {
         throw StateError('هذا الدواء لم يعد موجودًا في المخزون.');

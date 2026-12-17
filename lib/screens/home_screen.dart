@@ -14,7 +14,11 @@ import 'package:pharmacy/widgets/empty_state.dart';
 import 'package:pharmacy/widgets/medicine_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.viewModel, this.displayName});
+
+  /// Optional view model used by screenshot/demo entry points.
+  final InventoryViewModel? viewModel;
+  final String? displayName;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -22,19 +26,30 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final InventoryViewModel _vm;
+  late final bool _ownsViewModel;
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _vm = InventoryViewModel(PharmacyService.instance)..start();
+    _ownsViewModel = widget.viewModel == null;
+    _vm = widget.viewModel ?? InventoryViewModel(PharmacyService.instance);
+    _vm.start();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
-    _vm.dispose();
+    if (_ownsViewModel) _vm.dispose();
     super.dispose();
+  }
+
+  User? _currentUser() {
+    try {
+      return FirebaseAuth.instance.currentUser;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _signOut() async {
@@ -89,8 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    final displayName = _displayName(user);
+    final displayName = widget.displayName ?? _displayName(_currentUser());
 
     return Scaffold(
       body: AppBackground(
@@ -377,29 +391,20 @@ class _StatsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth < 520;
+        final compact = constraints.maxWidth < 520;
+        final gap = compact ? 8.0 : 10.0;
         final cards = [
-          _StatCard(label: 'متاح', value: '$available', color: AppColors.success, background: AppColors.successSoft, icon: Icons.check_circle_outline_rounded),
-          _StatCard(label: 'تنبيه', value: '$attention', color: AppColors.warning, background: AppColors.warningSoft, icon: Icons.warning_amber_rounded),
-          _StatCard(label: 'نفد', value: '$outOfStock', color: AppColors.danger, background: AppColors.dangerSoft, icon: Icons.remove_circle_outline_rounded),
+          _StatCard(key: const ValueKey('stat-available'), compact: compact, label: 'متاح', value: '$available', color: AppColors.success, background: AppColors.successSoft, icon: Icons.check_circle_outline_rounded),
+          _StatCard(key: const ValueKey('stat-attention'), compact: compact, label: 'تنبيه', value: '$attention', color: AppColors.warning, background: AppColors.warningSoft, icon: Icons.warning_amber_rounded),
+          _StatCard(key: const ValueKey('stat-out'), compact: compact, label: 'نفد', value: '$outOfStock', color: AppColors.danger, background: AppColors.dangerSoft, icon: Icons.remove_circle_outline_rounded),
         ];
-        if (narrow) {
-          return Column(
-            children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                cards[i],
-                if (i != cards.length - 1) const SizedBox(height: 10),
-              ],
-            ],
-          );
-        }
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: cards[0]),
-            const SizedBox(width: 10),
-            Expanded(child: cards[1]),
-            const SizedBox(width: 10),
-            Expanded(child: cards[2]),
+            for (var i = 0; i < cards.length; i++) ...[
+              Expanded(child: cards[i]),
+              if (i != cards.length - 1) SizedBox(width: gap),
+            ],
           ],
         );
       },
@@ -408,17 +413,27 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, required this.color, required this.background, required this.icon});
+  const _StatCard({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.background,
+    required this.icon,
+    this.compact = false,
+  });
   final String label;
   final String value;
   final Color color;
   final Color background;
   final IconData icon;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = compact ? 28.0 : 34.0;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(compact ? 10 : 14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(18),
@@ -426,17 +441,27 @@ class _StatCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(10)),
-            child: Icon(icon, color: color, size: 18),
+            width: iconSize,
+            height: iconSize,
+            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(compact ? 8 : 10)),
+            child: Icon(icon, color: color, size: compact ? 16 : 18),
           ),
-          const SizedBox(height: 10),
-          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.text, height: 1)),
+          SizedBox(height: compact ? 8 : 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(value, style: TextStyle(fontSize: compact ? 20 : 24, fontWeight: FontWeight.w800, color: AppColors.text, height: 1)),
+          ),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: compact ? 11 : 12, color: AppColors.textMuted),
+          ),
         ],
       ),
     );
