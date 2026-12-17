@@ -14,7 +14,7 @@ Source files live in `docs/` and deploy automatically on changes via `.github/wo
 
 - Bilingual Arabic/English with RTL/LTR layout and persistence.
 - Light/dark theme with system preference support and persistence.
-- Real dashboard screenshots in `docs/screenshots/`, generated with `flutter test tool/generate_screenshots_test.dart`.
+- Real dashboard screenshots in `docs/screenshots/` as optimized WebP, generated with `flutter test tool/generate_screenshots_test.dart` (requires `cwebp`; on macOS: `brew install webp`).
 
 ## Features
 

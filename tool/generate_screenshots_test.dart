@@ -58,10 +58,37 @@ Future<void> _capture(
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: pixelRatio);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File(output);
-    await file.parent.create(recursive: true);
-    await file.writeAsBytes(data!.buffer.asUint8List());
+    final webpFile = File(output);
+    final tempPng = File('${output}.tmp.png');
+    await webpFile.parent.create(recursive: true);
+    await tempPng.writeAsBytes(data!.buffer.asUint8List());
+    try {
+      await _encodeWebp(tempPng.path, webpFile.path);
+    } finally {
+      if (await tempPng.exists()) await tempPng.delete();
+    }
   });
+}
+
+Future<void> _encodeWebp(String pngPath, String webpPath) async {
+  final candidates = <List<String>>[
+    ['cwebp', '-quiet', '-q', '86', '-m', '6', pngPath, '-o', webpPath],
+    ['/opt/homebrew/bin/cwebp', '-quiet', '-q', '86', '-m', '6', pngPath, '-o', webpPath],
+  ];
+  Object? lastError;
+  for (final command in candidates) {
+    try {
+      final result = await Process.run(command.first, command.sublist(1));
+      if (result.exitCode == 0) return;
+      lastError = result.stderr;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw StateError(
+    'Could not encode $webpPath as WebP. Install cwebp first (brew install webp). '
+    'Last error: $lastError',
+  );
 }
 
 void main() {
@@ -83,7 +110,7 @@ void main() {
     await _capture(
       tester,
       size: const Size(430, 932),
-      output: 'docs/screenshots/dashboard-mobile.png',
+      output: 'docs/screenshots/dashboard-mobile.webp',
     );
   });
 
@@ -91,7 +118,7 @@ void main() {
     await _capture(
       tester,
       size: const Size(1280, 900),
-      output: 'docs/screenshots/dashboard-desktop.png',
+      output: 'docs/screenshots/dashboard-desktop.webp',
       pixelRatio: 1.5,
     );
   });
