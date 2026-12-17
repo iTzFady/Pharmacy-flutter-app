@@ -1,0 +1,92 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Firebase config files from secrets
+        env:
+          FIREBASE_OPTIONS_DART_B64: ${{ secrets.FIREBASE_OPTIONS_DART_B64 }}
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -n "$FIREBASE_OPTIONS_DART_B64" ]; then
+            echo "$FIREBASE_OPTIONS_DART_B64" | base64 --decode > lib/firebase_options.dart
+          fi
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+            mkdir -p android/app
+            echo "$GOOGLE_SERVICES_JSON_B64" | base64 --decode > android/app/google-services.json
+          fi
+
+      - name: Verify Firebase config files
+        run: |
+          test -f lib/firebase_options.dart || (echo "Missing lib/firebase_options.dart. Add FIREBASE_OPTIONS_DART_B64 secret or commit the file." && exit 1)
+          test -f android/app/google-services.json || (echo "Missing android/app/google-services.json. Add GOOGLE_SERVICES_JSON_B64 secret or commit the file." && exit 1)
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Build App Bundle (release)
+        run: flutter build appbundle --release
+
+      - name: Rename artifacts
+        run: |
+          VERSION="${GITHUB_REF_NAME:-manual}"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/pharmacy-${VERSION}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/pharmacy-${VERSION}.aab"
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.apk
+            dist/*.aab
