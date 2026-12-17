@@ -1,5 +1,5 @@
 class AppConstants {
-  static const String appName = 'صيدلية';
+  static const String appName = 'Pharmacy Management System';
 
   static const String medicinesCollection = 'Medicines';
   static const String soldCollection = 'Sold';

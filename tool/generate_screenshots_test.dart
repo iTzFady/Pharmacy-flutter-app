@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmacy/constants/app_constants.dart';
@@ -64,6 +65,16 @@ Future<void> _capture(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    final loader = FontLoader('Cairo');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+      loader.addFont(rootBundle.load('assets/fonts/Cairo-$weight.ttf'));
+    }
+    await loader.load();
+  });
+
   testWidgets('capture mobile dashboard', (tester) async {
     await _capture(
       tester,
