@@ -30,4 +30,23 @@ void main() {
     expect(available.dx, isNot(attention.dx));
     expect(attention.dx, isNot(out.dx));
   });
+
+  testWidgets('dashboard renders in dark theme without overflow', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: HomeScreen(
+          viewModel: DemoInventoryViewModel(),
+          displayName: 'Test',
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('متاح'), findsWidgets);
+  });
 }

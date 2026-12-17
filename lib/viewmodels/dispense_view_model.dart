@@ -32,9 +32,11 @@ class DispenseViewModel extends BaseViewModel {
       );
       return null;
     } catch (e) {
-      final message = e is StateError || e is ArgumentError
-          ? e.toString().replaceFirst('Bad state: ', '').replaceFirst('Invalid argument(s): ', '')
-          : 'تعذر صرف الدواء. حاول مرة أخرى.';
+      final message = e is StateError
+          ? e.message
+          : e is ArgumentError
+              ? (e.message?.toString() ?? 'بيانات الصرف غير صالحة.')
+              : 'حدث خطأ أثناء الصرف. حاول مرة أخرى.';
       setError(message);
       return message;
     } finally {

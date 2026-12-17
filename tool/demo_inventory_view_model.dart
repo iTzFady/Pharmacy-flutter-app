@@ -16,6 +16,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 20,
       code: 1001,
       sold: 8,
+      price: 35,
+      cost: 27,
+      category: 'مضادات حيوية',
     ),
     Medicine(
       id: 'demo-2',
@@ -26,6 +29,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 10,
       code: 1002,
       sold: 6,
+      price: 28,
+      cost: 21,
+      category: 'مسكنات',
     ),
     Medicine(
       id: 'demo-3',
@@ -36,6 +42,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 30,
       code: 1003,
       sold: 30,
+      price: 62,
+      cost: 48,
+      category: 'الجهاز الهضمي',
     ),
     Medicine(
       id: 'demo-4',
@@ -46,6 +55,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 26,
       code: 1004,
       sold: 6,
+      price: 40,
+      cost: 30,
+      category: 'السكري',
     ),
     Medicine(
       id: 'demo-5',
@@ -56,6 +68,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 15,
       code: 1005,
       sold: 12,
+      price: 42,
+      cost: 32,
+      category: 'ضغط الدم',
     ),
     Medicine(
       id: 'demo-6',
@@ -66,6 +81,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 24,
       code: 1006,
       sold: 6,
+      price: 27,
+      cost: 20,
+      category: 'الحساسية',
     ),
     Medicine(
       id: 'demo-7',
@@ -76,6 +94,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 18,
       code: 1007,
       sold: 18,
+      price: 26,
+      cost: 19,
+      category: 'نزلات البرد',
     ),
     Medicine(
       id: 'demo-8',
@@ -86,6 +107,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 12,
       code: 1008,
       sold: 5,
+      price: 55,
+      cost: 43,
+      category: 'مسكنات',
     ),
     Medicine(
       id: 'demo-9',
@@ -96,6 +120,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 9,
       code: 1009,
       sold: 7,
+      price: 62,
+      cost: 48,
+      category: 'الجهاز الهضمي',
     ),
     Medicine(
       id: 'demo-10',
@@ -106,6 +133,9 @@ class DemoInventoryViewModel extends InventoryViewModel {
       quantity: 14,
       code: 1010,
       sold: 5,
+      price: 125,
+      cost: 98,
+      category: 'مضادات حيوية',
     ),
   ];
 

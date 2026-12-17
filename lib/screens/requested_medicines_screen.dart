@@ -39,9 +39,10 @@ class _RequestedMedicinesScreenState extends State<RequestedMedicinesScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.palette.card,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
+        final palette = context.palette;
         return StatefulBuilder(
           builder: (context, setModalState) {
             Future<void> submit() async {
@@ -71,17 +72,49 @@ class _RequestedMedicinesScreenState extends State<RequestedMedicinesScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(99)))),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(color: palette.border, borderRadius: BorderRadius.circular(99)),
+                      ),
+                    ),
                     const SizedBox(height: 16),
-                    const Text('طلب دواء جديد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.text)),
+                    Text(
+                      'طلب دواء جديد',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: palette.text),
+                    ),
                     const SizedBox(height: 16),
-                    TextFormField(controller: nameController, decoration: const InputDecoration(labelText: 'اسم الدواء *', prefixIcon: Icon(Icons.medication_outlined)), validator: (v) => (v ?? '').trim().isEmpty ? 'اسم الدواء مطلوب' : null),
+                    TextFormField(
+                      controller: nameController,
+                      decoration: const InputDecoration(labelText: 'اسم الدواء *', prefixIcon: Icon(Icons.medication_outlined)),
+                      validator: (v) => (v ?? '').trim().isEmpty ? 'اسم الدواء مطلوب' : null,
+                    ),
                     const SizedBox(height: 12),
-                    TextFormField(controller: quantityController, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'الكمية المطلوبة *', prefixIcon: Icon(Icons.numbers_rounded)), validator: (v) { final n = int.tryParse((v ?? '').trim()); if (n == null || n <= 0) return 'أدخل كمية صحيحة'; return null; }),
+                    TextFormField(
+                      controller: quantityController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(labelText: 'الكمية المطلوبة *', prefixIcon: Icon(Icons.numbers_rounded)),
+                      validator: (v) {
+                        final n = int.tryParse((v ?? '').trim());
+                        if (n == null || n <= 0) return 'أدخل كمية صحيحة';
+                        return null;
+                      },
+                    ),
                     const SizedBox(height: 12),
-                    TextFormField(controller: patientController, decoration: const InputDecoration(labelText: 'اسم المريض *', prefixIcon: Icon(Icons.person_outline_rounded)), validator: (v) => (v ?? '').trim().isEmpty ? 'اسم المريض مطلوب' : null),
+                    TextFormField(
+                      controller: patientController,
+                      decoration: const InputDecoration(labelText: 'اسم المريض *', prefixIcon: Icon(Icons.person_outline_rounded)),
+                      validator: (v) => (v ?? '').trim().isEmpty ? 'اسم المريض مطلوب' : null,
+                    ),
                     const SizedBox(height: 18),
-                    ElevatedButton(onPressed: saving ? null : submit, child: saving ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white)) : const Text('حفظ الطلب')),
+                    ElevatedButton(
+                      onPressed: saving ? null : submit,
+                      child: saving
+                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                          : const Text('حفظ الطلب'),
+                    ),
                   ],
                 ),
               ),
@@ -97,7 +130,9 @@ class _RequestedMedicinesScreenState extends State<RequestedMedicinesScreen> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _delete(RequestedMedicine item) async {
@@ -108,7 +143,11 @@ class _RequestedMedicinesScreenState extends State<RequestedMedicinesScreen> {
         content: Text('هل تريد حذف طلب "${item.medicineName}"؟'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.danger), onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('حذف'),
+          ),
         ],
       ),
     );
@@ -118,6 +157,7 @@ class _RequestedMedicinesScreenState extends State<RequestedMedicinesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Scaffold(
       appBar: AppBar(title: const Text('العلاج المطلوب')),
       body: AppBackground(
@@ -125,52 +165,100 @@ class _RequestedMedicinesScreenState extends State<RequestedMedicinesScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 980),
             child: ListenableBuilder(
-          listenable: _vm,
-          builder: (context, _) {
-            if (!_vm.isReady) return const Center(child: CircularProgressIndicator());
-            if (_vm.streamError != null) return const Center(child: Text('تعذر تحميل الطلبات.'));
-            final pending = _vm.pending;
-            final done = _vm.done;
-            return ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
-                  child: Row(children: [
-                    const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('طلبات الأدوية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.text)),
-                      SizedBox(height: 4),
-                      Text('سجّل الأدوية الناقصة أو المطلوبة للمرضى وتابع حالتها.', style: TextStyle(color: AppColors.textMuted, height: 1.4)),
-                    ])),
-                    const SizedBox(width: 12),
-                    CircleAvatar(backgroundColor: AppColors.primarySoft, foregroundColor: AppColors.primaryDark, child: Text('${pending.length}')),
-                  ]),
-                ),
-                const SizedBox(height: 16),
-                if (_vm.items.isEmpty)
-                  const EmptyState(icon: Icons.playlist_add_check_rounded, title: 'لا توجد طلبات', message: 'أضف طلبًا عندما يحتاج مريض إلى دواء غير متوفر أو مطلوب.')
-                else ...[
-                  if (pending.isNotEmpty) ...[
-                    const _SectionTitle(title: 'قيد الانتظار'),
-                    const SizedBox(height: 8),
-                    ...pending.map((item) => Padding(padding: const EdgeInsets.only(bottom: 10), child: _RequestCard(item: item, onToggle: () => _vm.toggleFulfilled(item), onDelete: () => _delete(item)))),
+              listenable: _vm,
+              builder: (context, _) {
+                if (!_vm.isReady) return const Center(child: CircularProgressIndicator());
+                if (_vm.streamError != null) return const Center(child: Text('تعذر تحميل الطلبات.'));
+                final pending = _vm.pending;
+                final done = _vm.done;
+                return ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: palette.card.withValues(alpha: 0.96),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: palette.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'طلبات الأدوية',
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: palette.text),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'سجّل الأدوية الناقصة أو المطلوبة للمرضى وتابع حالتها.',
+                                  style: TextStyle(color: palette.muted, height: 1.4),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          CircleAvatar(
+                            backgroundColor: palette.primarySoft,
+                            foregroundColor: AppColors.primary,
+                            child: Text('${pending.length}'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_vm.items.isEmpty)
+                      const EmptyState(
+                        icon: Icons.playlist_add_check_rounded,
+                        title: 'لا توجد طلبات',
+                        message: 'أضف طلبًا عندما يحتاج مريض إلى دواء غير متوفر أو مطلوب.',
+                      )
+                    else ...[
+                      if (pending.isNotEmpty) ...[
+                        const _SectionTitle(title: 'قيد الانتظار'),
+                        const SizedBox(height: 8),
+                        ...pending.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _RequestCard(
+                              item: item,
+                              onToggle: () => _vm.toggleFulfilled(item),
+                              onDelete: () => _delete(item),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (done.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        const _SectionTitle(title: 'تم التنفيذ'),
+                        const SizedBox(height: 8),
+                        ...done.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _RequestCard(
+                              item: item,
+                              onToggle: () => _vm.toggleFulfilled(item),
+                              onDelete: () => _delete(item),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                    const SizedBox(height: 80),
                   ],
-                  if (done.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    const _SectionTitle(title: 'تم التنفيذ'),
-                    const SizedBox(height: 8),
-                    ...done.map((item) => Padding(padding: const EdgeInsets.only(bottom: 10), child: _RequestCard(item: item, onToggle: () => _vm.toggleFulfilled(item), onDelete: () => _delete(item)))),
-                  ],
-                ],
-              ],
-            );
-          },
-        ),
+                );
+              },
+            ),
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(onPressed: _showAddDialog, icon: const Icon(Icons.add), label: const Text('طلب جديد')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _showAddDialog,
+        icon: const Icon(Icons.add),
+        label: const Text('طلب جديد'),
+      ),
     );
   }
 }
@@ -179,7 +267,10 @@ class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});
   final String title;
   @override
-  Widget build(BuildContext context) => Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.text));
+  Widget build(BuildContext context) => Text(
+        title,
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.palette.text),
+      );
 }
 
 class _RequestCard extends StatelessWidget {
@@ -190,18 +281,46 @@ class _RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
-      child: Row(children: [
-        Checkbox(value: item.fulfilled, onChanged: (_) => onToggle(), activeColor: AppColors.primary),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.medicineName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.text, decoration: item.fulfilled ? TextDecoration.lineThrough : null)),
-          const SizedBox(height: 2),
-          Text('المريض: ${item.patientName} • الكمية: ${item.quantity}', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-        ])),
-        IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline_rounded), color: AppColors.danger, tooltip: 'حذف'),
-      ]),
+      decoration: BoxDecoration(
+        color: palette.card.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.border),
+      ),
+      child: Row(
+        children: [
+          Checkbox(value: item.fulfilled, onChanged: (_) => onToggle(), activeColor: AppColors.primary),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.medicineName,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: palette.text,
+                    decoration: item.fulfilled ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'المريض: ${item.patientName} • الكمية: ${item.quantity}',
+                  style: TextStyle(color: palette.muted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline_rounded),
+            color: AppColors.danger,
+            tooltip: 'حذف',
+          ),
+        ],
+      ),
     );
   }
 }

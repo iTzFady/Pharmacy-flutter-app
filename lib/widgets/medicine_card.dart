@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:pharmacy/models/medicine.dart';
 import 'package:pharmacy/theme/app_theme.dart';
@@ -20,9 +19,10 @@ class MedicineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = _status();
+    final palette = context.palette;
+    final status = _status(palette);
     return Material(
-      color: Colors.white,
+      color: palette.card,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -31,7 +31,7 @@ class MedicineCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: palette.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,29 +55,48 @@ class MedicineCard extends StatelessWidget {
                       children: [
                         Text(
                           medicine.name.isEmpty ? 'دواء بدون اسم' : medicine.name,
-                          style: const TextStyle(
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.text,
+                            color: palette.text,
                             height: 1.2,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           medicine.api.isEmpty ? 'بدون مادة فعالة' : medicine.api,
-                          style: const TextStyle(
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textMuted,
+                            color: palette.muted,
                           ),
                         ),
+                        if (medicine.category.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            medicine.category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: palette.muted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  StatusPill(
-                    label: status.label,
-                    color: status.color,
-                    backgroundColor: status.backgroundColor,
+                  Flexible(
+                    child: StatusPill(
+                      label: status.label,
+                      color: status.color,
+                      backgroundColor: status.backgroundColor,
+                    ),
                   ),
                 ],
               ),
@@ -103,6 +122,24 @@ class MedicineCard extends StatelessWidget {
                     label: 'الكود',
                     value: medicine.code == 0 ? '-' : medicine.code.toString(),
                   ),
+                  if (medicine.price > 0)
+                    _InfoChip(
+                      icon: Icons.sell_outlined,
+                      label: 'السعر',
+                      value: '${medicine.price.toStringAsFixed(2)} ج.م',
+                    ),
+                  if (medicine.barcode.isNotEmpty)
+                    _InfoChip(
+                      icon: Icons.qr_code_scanner_rounded,
+                      label: 'باركود',
+                      value: medicine.barcode,
+                    ),
+                  if (medicine.batches.isNotEmpty)
+                    _InfoChip(
+                      icon: Icons.layers_outlined,
+                      label: 'الدفعات',
+                      value: '${medicine.fefoBatches.length}',
+                    ),
                 ],
               ),
               if (onEdit != null || onDelete != null) ...[
@@ -133,39 +170,39 @@ class MedicineCard extends StatelessWidget {
     );
   }
 
-  _StockStatus _status() {
+  _StockStatus _status(AppPalette palette) {
     if (medicine.isOutOfStock) {
-      return const _StockStatus(
+      return _StockStatus(
         label: 'نفد المخزون',
         color: AppColors.danger,
-        backgroundColor: AppColors.dangerSoft,
+        backgroundColor: palette.dangerSoft,
       );
     }
     if (medicine.isExpired) {
-      return const _StockStatus(
+      return _StockStatus(
         label: 'منتهي الصلاحية',
         color: AppColors.danger,
-        backgroundColor: AppColors.dangerSoft,
+        backgroundColor: palette.dangerSoft,
       );
     }
     if (medicine.isExpiringSoon) {
-      return const _StockStatus(
+      return _StockStatus(
         label: 'قارب على الانتهاء',
         color: AppColors.warning,
-        backgroundColor: AppColors.warningSoft,
+        backgroundColor: palette.warningSoft,
       );
     }
     if (medicine.isLowStock) {
-      return const _StockStatus(
+      return _StockStatus(
         label: 'كمية منخفضة',
         color: AppColors.warning,
-        backgroundColor: AppColors.warningSoft,
+        backgroundColor: palette.warningSoft,
       );
     }
-    return const _StockStatus(
+    return _StockStatus(
       label: 'متاح',
       color: AppColors.success,
-      backgroundColor: AppColors.successSoft,
+      backgroundColor: palette.successSoft,
     );
   }
 }
@@ -194,21 +231,22 @@ class _InfoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: AppColors.textMuted),
+        Icon(icon, size: 16, color: palette.muted),
         const SizedBox(width: 4),
         Text(
           '$label: ',
-          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          style: TextStyle(fontSize: 12, color: palette.muted),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: AppColors.text,
+            color: palette.text,
           ),
         ),
       ],

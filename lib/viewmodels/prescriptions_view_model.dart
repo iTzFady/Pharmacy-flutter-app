@@ -4,6 +4,32 @@ import 'package:pharmacy/models/sold_medicine.dart';
 import 'package:pharmacy/services/pharmacy_service.dart';
 import 'package:pharmacy/viewmodels/base_view_model.dart';
 
+enum PrescriptionPeriod { all, last7, last30 }
+
+extension PrescriptionPeriodX on PrescriptionPeriod {
+  String get label {
+    switch (this) {
+      case PrescriptionPeriod.all:
+        return 'كل الفترات';
+      case PrescriptionPeriod.last7:
+        return 'آخر 7 أيام';
+      case PrescriptionPeriod.last30:
+        return 'آخر 30 يومًا';
+    }
+  }
+
+  int? get days {
+    switch (this) {
+      case PrescriptionPeriod.all:
+        return null;
+      case PrescriptionPeriod.last7:
+        return 7;
+      case PrescriptionPeriod.last30:
+        return 30;
+    }
+  }
+}
+
 class PatientPrescriptionGroup {
   const PatientPrescriptionGroup({required this.patientName, required this.items});
   final String patientName;
@@ -20,14 +46,28 @@ class PrescriptionsViewModel extends BaseViewModel {
   String _query = '';
   bool _isReady = false;
   Object? _error;
+  PrescriptionPeriod _period = PrescriptionPeriod.all;
 
   bool get isReady => _isReady;
   Object? get streamError => _error;
   String get query => _query;
+  PrescriptionPeriod get period => _period;
+
+  List<SoldMedicine> _itemsInPeriod() {
+    final days = _period.days;
+    if (days == null) return _items;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final from = today.subtract(Duration(days: days));
+    return _items.where((item) {
+      final date = item.parsedDate;
+      return date != null && !date.isBefore(from);
+    }).toList(growable: false);
+  }
 
   List<PatientPrescriptionGroup> get groups {
     final map = <String, List<SoldMedicine>>{};
-    for (final item in _items) {
+    for (final item in _itemsInPeriod()) {
       final key = item.patientName.trim().isEmpty ? 'مريض غير محدد' : item.patientName.trim();
       map.putIfAbsent(key, () => <SoldMedicine>[]).add(item);
     }
@@ -65,6 +105,12 @@ class PrescriptionsViewModel extends BaseViewModel {
   void setQuery(String value) {
     if (_query == value) return;
     _query = value;
+    notifyListeners();
+  }
+
+  void setPeriod(PrescriptionPeriod value) {
+    if (_period == value) return;
+    _period = value;
     notifyListeners();
   }
 

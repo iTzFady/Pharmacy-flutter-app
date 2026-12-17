@@ -20,8 +20,13 @@ class AddMedicineViewModel extends BaseViewModel {
         await _service.addMedicine(medicine);
       }
       return null;
-    } catch (_) {
-      const message = 'حدث خطأ أثناء الحفظ. حاول مرة أخرى.';
+    } catch (e) {
+      String message = 'حدث خطأ أثناء الحفظ. حاول مرة أخرى.';
+      if (e is StateError) {
+        message = e.message;
+      } else if (e is ArgumentError) {
+        message = e.message?.toString() ?? message;
+      }
       setError(message);
       return message;
     } finally {

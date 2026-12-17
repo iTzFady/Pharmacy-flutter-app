@@ -37,6 +37,7 @@ flutter:
     - assets/icons/arrow-circle-down.png
     - assets/icons/arrow-drop-down-circle.png
     - assets/icons/pharmacy.png
+    - assets/data/egyptian_medicines.json
 
   fonts:
     - family: Cairo

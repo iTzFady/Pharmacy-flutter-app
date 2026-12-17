@@ -19,13 +19,16 @@ class SoldHistoryViewModel extends BaseViewModel {
   bool get isReady => _isReady;
   Object? get streamError => _error;
 
+  int get returnedCount => _items.where((item) => item.returned).length;
+
   List<SoldMedicine> get filteredItems {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return _items;
     return _items.where((item) {
       return item.medicineName.toLowerCase().contains(q) ||
           item.patientName.toLowerCase().contains(q) ||
-          item.api.toLowerCase().contains(q);
+          item.api.toLowerCase().contains(q) ||
+          item.code.toString().contains(q);
     }).toList(growable: false);
   }
 
@@ -52,6 +55,25 @@ class SoldHistoryViewModel extends BaseViewModel {
   }
 
   void clearQuery() => setQuery('');
+
+  Future<String?> returnItem(SoldMedicine item, {String reason = ''}) async {
+    try {
+      setLoading(true);
+      setError(null);
+      await _service.returnSoldMedicine(item, reason: reason);
+      return null;
+    } catch (e) {
+      final message = e is StateError
+          ? e.message
+          : e is ArgumentError
+              ? (e.message?.toString() ?? 'بيانات المرتجع غير صالحة.')
+              : 'تعذر تسجيل المرتجع. حاول مرة أخرى.';
+      setError(message);
+      return message;
+    } finally {
+      setLoading(false);
+    }
+  }
 
   @override
   void dispose() {

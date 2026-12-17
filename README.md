@@ -25,38 +25,55 @@ Source files live in `docs/` and deploy automatically on changes via `.github/wo
 - User-friendly Arabic error messages for common auth failures.
 
 ### Inventory management
-- View medicine stock in real time (Firestore stream).
+- View medicine stock in real time (Firestore stream) with offline cache support and syncing status.
 - Search medicines by:
   - medicine name
   - active ingredient (API)
   - code
-- Add new medicines.
-- Edit existing medicines.
-- Delete medicines (with confirmation).
-- Stock status indicators:
-  - available
-  - low stock
-  - expiring soon
-  - expired
-  - out of stock
-- Dashboard counters (available / attention / out of stock).
+  - barcode
+  - category
+- Filter by stock status (available, low stock, expiring soon, expired, out of stock) and category.
+- Sort by name, nearest expiry, lowest stock, or highest price.
+- Add / edit / delete medicines with price, cost, category, barcode, low-stock threshold, and optional batches.
+- Batch/lot tracking with FEFO dispensing (earliest expiry first).
+- Stock status indicators: available, low stock, expiring soon, expired, out of stock.
+- Dashboard counters (available / attention / out of stock) stay in one row on narrow screens.
 
-### Dispense 
+### Dispense
 - Dispense a medicine to a patient from the inventory.
-- Validates quantity and patient name.
-- Shows remaining stock before/after dispensing.
-- Confirmation before saving.
-- Uses a Firestore transaction to update stock safely and prevent race conditions.
+- Validates quantity, patient name, stock, and expiry.
+- Shows remaining stock, sale price, and total before/after dispensing.
+- Confirmation before saving, plus a receipt dialog with copyable invoice text.
+- Uses a Firestore transaction to update stock and batches safely.
+- Creates audit log entries automatically.
 
-### Dispense history 
-- Real-time list of dispensed medicines.
-- Shows medicine, patient, date, quantity, and code.
-- Search by patient name or medicine.
+### Dispense history, returns, and auditing
+- Real-time list of dispensed medicines with prices, totals, and returned status.
+- Search by patient, medicine, or code.
+- Record returns (مرتجع) that restore stock and write an audit entry.
+- Stock adjustment screen (add stock or deduct damaged/expired stock with a reason).
+- Audit log screen with search and CSV export.
+
+### Reports and alerts
+- Sales and profit summary with date filters (today, 7 days, 30 days, all).
+- Top-selling medicines.
+- Low-stock, out-of-stock, expiring-soon, and expired alerts with suggested reorder quantities.
+- Copy reports as CSV (sales, inventory, reorder list) for Excel.
+
+### Egyptian medicine catalog
+- Built-in starter catalog of common Egyptian medicines in `assets/data/egyptian_medicines.json`.
+- Import screen adds only missing items by code/name without overwriting existing stock.
+- Prices in the starter catalog are estimates for review; verify against the latest official pricing before use.
+
+### Backup and import
+- Copy a JSON backup of inventory + sales history to the clipboard.
+- Copy inventory and sales CSV files.
+- Import medicines from a pasted JSON backup (adds missing medicines only).
 
 ### Patient prescriptions
 - Groups dispensed records by patient name.
-- Shows each patient's dispensed medicines and totals.
-- Search by patient or medicine.
+- Shows each patient's dispensed medicines, totals, and return status.
+- Search by patient or medicine, filter by last 7/30 days.
 
 ### Requested medicines
 - Add medicine requests (medicine name, patient, quantity).
@@ -64,9 +81,17 @@ Source files live in `docs/` and deploy automatically on changes via `.github/wo
 - Mark request as fulfilled / pending.
 - Delete requests.
 
+### Roles and security
+- Roles: `admin`, `pharmacist`, `staff` stored at `Users/{uid}` with field `role`.
+- UI gates add/edit/delete/adjust/audit actions based on the role (missing role documents default to admin for backward compatibility).
+- `firestore.rules` enforces role-based access and makes `AuditLogs` append-only.
+- To deploy rules: copy `firebase.rules.example.json` to `firebase.json`, create `Users/{yourUid}` with `role: "admin"`, then run `firebase deploy --only firestore:rules`.
+
 ### UI/UX
 - Arabic-first interface (RTL).
+- In-app light/dark theme toggle.
 - Fresh clean design with the existing background image (`assets/images/background.png`).
+- Barcode field + barcode search/entry (camera scanner integration is ready for a future plugin).
 - Loading, empty, and error states.
 - Form validation and feedback snackbars/dialogs.
 
@@ -92,13 +117,15 @@ The app follows a simple MVVM separation:
   - Business data operations (CRUD, streams, dispense transaction).
 
 ### Main ViewModels
-- `InventoryViewModel` — inventory stream, search, counters, delete.
+- `InventoryViewModel` — inventory stream, search, filters, sorting, counters, delete, stock adjustments.
 - `LoginViewModel` — login and auth error mapping.
-- `AddMedicineViewModel` — add/edit medicine.
+- `AddMedicineViewModel` — add/edit medicine with duplicate checks.
 - `DispenseViewModel` — dispense validation/action.
 - `RequestedMedicinesViewModel` — requests stream/actions.
-- `SoldHistoryViewModel` — sold history stream/filter.
-- `PrescriptionsViewModel` — patient-grouped prescriptions.
+- `SoldHistoryViewModel` — sold history stream/filter/returns.
+- `PrescriptionsViewModel` — patient-grouped prescriptions with period filter.
+- `ReportsViewModel` — sales/profit reports, top medicines, reorder alerts, exports.
+- `AuditLogViewModel` — audit trail stream/search.
 
 ## Tech stack
 

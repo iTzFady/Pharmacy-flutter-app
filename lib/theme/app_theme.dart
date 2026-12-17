@@ -19,66 +19,204 @@ class AppColors {
   static const Color backgroundTop = Color(0xFFDFF3FF);
 }
 
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  const AppPalette({
+    required this.card,
+    required this.surface,
+    required this.text,
+    required this.muted,
+    required this.border,
+    required this.primarySoft,
+    required this.dangerSoft,
+    required this.warningSoft,
+    required this.successSoft,
+    required this.scaffold,
+    required this.inputFill,
+    required this.overlay,
+  });
+
+  final Color card;
+  final Color surface;
+  final Color text;
+  final Color muted;
+  final Color border;
+  final Color primarySoft;
+  final Color dangerSoft;
+  final Color warningSoft;
+  final Color successSoft;
+  final Color scaffold;
+  final Color inputFill;
+  final Color overlay;
+
+  static const light = AppPalette(
+    card: Colors.white,
+    surface: AppColors.surface,
+    text: AppColors.text,
+    muted: AppColors.textMuted,
+    border: AppColors.border,
+    primarySoft: AppColors.primarySoft,
+    dangerSoft: AppColors.dangerSoft,
+    warningSoft: AppColors.warningSoft,
+    successSoft: AppColors.successSoft,
+    scaffold: AppColors.backgroundTop,
+    inputFill: Colors.white,
+    overlay: Colors.transparent,
+  );
+
+  static const dark = AppPalette(
+    card: Color(0xFF142321),
+    surface: Color(0xFF10201E),
+    text: Color(0xFFEAF3F1),
+    muted: Color(0xFF9AB0AC),
+    border: Color(0xFF28423E),
+    primarySoft: Color(0xFF153D36),
+    dangerSoft: Color(0xFF3B2020),
+    warningSoft: Color(0xFF3B2C17),
+    successSoft: Color(0xFF17382A),
+    scaffold: Color(0xFF081312),
+    inputFill: Color(0xFF10201E),
+    overlay: Color(0xE60A1514),
+  );
+
+  @override
+  AppPalette copyWith({
+    Color? card,
+    Color? surface,
+    Color? text,
+    Color? muted,
+    Color? border,
+    Color? primarySoft,
+    Color? dangerSoft,
+    Color? warningSoft,
+    Color? successSoft,
+    Color? scaffold,
+    Color? inputFill,
+    Color? overlay,
+  }) {
+    return AppPalette(
+      card: card ?? this.card,
+      surface: surface ?? this.surface,
+      text: text ?? this.text,
+      muted: muted ?? this.muted,
+      border: border ?? this.border,
+      primarySoft: primarySoft ?? this.primarySoft,
+      dangerSoft: dangerSoft ?? this.dangerSoft,
+      warningSoft: warningSoft ?? this.warningSoft,
+      successSoft: successSoft ?? this.successSoft,
+      scaffold: scaffold ?? this.scaffold,
+      inputFill: inputFill ?? this.inputFill,
+      overlay: overlay ?? this.overlay,
+    );
+  }
+
+  @override
+  AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
+    if (other is! AppPalette) return this;
+    return AppPalette(
+      card: Color.lerp(card, other.card, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      text: Color.lerp(text, other.text, t)!,
+      muted: Color.lerp(muted, other.muted, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
+      dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
+      warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
+      successSoft: Color.lerp(successSoft, other.successSoft, t)!,
+      scaffold: Color.lerp(scaffold, other.scaffold, t)!,
+      inputFill: Color.lerp(inputFill, other.inputFill, t)!,
+      overlay: Color.lerp(overlay, other.overlay, t)!,
+    );
+  }
+}
+
+extension AppPaletteContext on BuildContext {
+  AppPalette get palette => Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
+}
+
 class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => _build(Brightness.light, AppPalette.light);
+
+  static ThemeData get dark => _build(Brightness.dark, AppPalette.dark);
+
+  static ThemeData _build(Brightness brightness, AppPalette palette) {
     final base = ThemeData(
       useMaterial3: true,
       fontFamily: 'Cairo',
+      brightness: brightness,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
         secondary: AppColors.accent,
-        surface: AppColors.surface,
+        surface: palette.surface,
         error: AppColors.danger,
-        brightness: Brightness.light,
+        brightness: brightness,
       ),
     );
 
     return base.copyWith(
-      scaffoldBackgroundColor: AppColors.backgroundTop,
-      appBarTheme: const AppBarTheme(
+      scaffoldBackgroundColor: palette.scaffold,
+      extensions: [palette],
+      textTheme: base.textTheme.apply(bodyColor: palette.text, displayColor: palette.text),
+      iconTheme: IconThemeData(color: palette.text),
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        foregroundColor: AppColors.text,
+        foregroundColor: palette.text,
         titleTextStyle: TextStyle(
           fontFamily: 'Cairo',
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: AppColors.text,
+          color: palette.text,
         ),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surfaceAlt,
+        color: palette.card,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: palette.border),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.card,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: palette.text,
+        ),
+        contentTextStyle: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 14,
+          color: palette.text,
+          height: 1.5,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: palette.inputFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        hintStyle: const TextStyle(
-          color: Color(0xFF9AA8A8),
+        hintStyle: TextStyle(
+          color: palette.muted.withValues(alpha: 0.8),
           fontSize: 14,
           fontFamily: 'Cairo',
         ),
-        labelStyle: const TextStyle(
-          color: AppColors.textMuted,
+        labelStyle: TextStyle(
+          color: palette.muted,
           fontSize: 14,
           fontFamily: 'Cairo',
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: palette.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: palette.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -112,9 +250,9 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: brightness == Brightness.dark ? const Color(0xFF7EE0CC) : AppColors.primary,
           minimumSize: const Size.fromHeight(48),
-          side: const BorderSide(color: AppColors.primary),
+          side: BorderSide(color: brightness == Brightness.dark ? const Color(0xFF4DAE9D) : AppColors.primary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -130,14 +268,18 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 2,
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
+      dividerTheme: DividerThemeData(
+        color: palette.border,
         thickness: 1,
         space: 1,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: palette.text,
+        iconColor: palette.muted,
       ),
     );
   }

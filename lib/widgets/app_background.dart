@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pharmacy/constants/app_constants.dart';
+import 'package:pharmacy/theme/app_theme.dart';
 
 class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.child, this.padding});
@@ -9,16 +10,25 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(AppConstants.backgroundImage),
-          fit: BoxFit.cover,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final content = SafeArea(
+      child: padding != null ? Padding(padding: padding!, child: child) : child,
+    );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(AppConstants.backgroundImage),
+              fit: BoxFit.cover,
+            ),
+          ),
         ),
-      ),
-      child: SafeArea(
-        child: padding != null ? Padding(padding: padding!, child: child) : child,
-      ),
+        if (isDark) ColoredBox(color: context.palette.overlay),
+        Positioned.fill(child: content),
+      ],
     );
   }
 }

@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.role;
+    }
+
+    function hasRole(roles) {
+      return isSignedIn() && userRole() in roles;
+    }
+
+    // User profiles and roles. Create a document at Users/{uid} with
+    // { role: 'admin' | 'pharmacist' | 'staff' } before deploying these rules.
+    match /Users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || hasRole(['admin']));
+      allow write: if hasRole(['admin']);
+    }
+
+    // Inventory: pharmacists/admins can edit, only admins can delete.
+    match /Medicines/{medicineId} {
+      allow read: if isSignedIn();
+      allow create, update: if hasRole(['admin', 'pharmacist']);
+      allow delete: if hasRole(['admin']);
+    }
+
+    // Sales and returns.
+    match /Sold/{saleId} {
+      allow read: if isSignedIn();
+      allow create, update: if hasRole(['admin', 'pharmacist']);
+      allow delete: if false;
+    }
+
+    // Requested / pending medicines.
+    match /Requested/{requestId} {
+      allow read: if isSignedIn();
+      allow create, update: if hasRole(['admin', 'pharmacist']);
+      allow delete: if hasRole(['admin']);
+    }
+
+    // Immutable audit trail written by pharmacists/admins.
+    match /AuditLogs/{logId} {
+      allow read: if hasRole(['admin', 'pharmacist']);
+      allow create: if hasRole(['admin', 'pharmacist']);
+      allow update, delete: if false;
+    }
+  }
+}
